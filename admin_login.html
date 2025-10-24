@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Login - NovelNest MS</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        :root {
+            --primary: #87CEEB;
+            --primary-dark: #6BB6E8;
+            --background: #F8FAFC;
+            --surface: #FFFFFF;
+            --text: #1E293B;
+            --text-light: #64748B;
+            --border: #E2E8F0;
+        }
+
+        body {
+            background: url('assets/bg2.jpg') center/cover no-repeat;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+            position: relative;
+        }
+
+        body::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1;
+        }
+
+        body::after {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                linear-gradient(45deg, transparent 49%, rgba(229, 231, 235, 0.3) 49%, rgba(229, 231, 235, 0.3) 51%, transparent 51%),
+                linear-gradient(-45deg, transparent 49%, rgba(229, 231, 235, 0.3) 49%, rgba(229, 231, 235, 0.3) 51%, transparent 51%);
+            background-size: 40px 40px;
+            -webkit-mask-image: radial-gradient(ellipse 100% 80% at 50% 100%, #000 50%, transparent 90%);
+            mask-image: radial-gradient(ellipse 100% 80% at 50% 100%, #000 50%, transparent 90%);
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        .login-container {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 16px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            width: 100%;
+            max-width: 400px;
+            position: relative;
+            z-index: 2;
+        }
+
+        .login-header {
+            text-align: center;
+            margin-bottom: 1rem;
+        }
+
+        .login-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+
+        .login-logo {
+            width: 60px;
+            height: 60px;
+            margin: 0 auto 1rem auto;
+            display: block;
+            border-radius: 8px;
+        }
+
+        .login-header h2 {
+            color: var(--text);
+            margin-bottom: 0.5rem;
+        }
+
+        .login-header p {
+            color: var(--text-light);
+        }
+
+        .form-group {
+            margin-bottom: 0.8rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: var(--text);
+            font-weight: 500;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid var(--border);
+            border-radius: 8px;
+            font-size: 0.95rem;
+            transition: border-color 0.3s ease;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        .btn {
+            width: 100%;
+            padding: 10px;
+            border: none;
+            border-radius: 25px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: block;
+            margin-top: 1rem;
+        }
+
+        .btn-primary {
+            background: #87CEEB;
+            color: white;
+            box-shadow: 0 4px 15px rgba(135, 206, 235, 0.3);
+        }
+
+        .btn-primary:hover {
+            background: #6BB6E8;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(135, 206, 235, 0.4);
+        }
+
+    
+        .back-link {
+            text-align: center;
+            margin-top: 1.5rem;
+        }
+
+        .back-link a {
+            color: var(--primary);
+            text-decoration: none;
+        }
+
+        .auth-toggle {
+            display: flex;
+            margin-bottom: 1rem;
+            background: #F1F5F9;
+            border-radius: 8px;
+            padding: 4px;
+        }
+
+        .toggle-btn {
+            flex: 1;
+            padding: 10px;
+            border: none;
+            background: transparent;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            color: var(--text-light);
+        }
+
+        .toggle-btn.active {
+            background: white;
+            color: var(--primary);
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .toggle-btn:hover {
+            color: var(--primary);
+        }
+    </style>
+</head>
+<body>
+    <div class="login-container">
+        <div class="login-header">
+            <img src="assets/ebook.png" alt="NovelNest Logo" class="login-logo">
+            <h2 id="headerTitle">Admin Login</h2>
+            <p id="headerSubtitle">Access admin dashboard</p>
+        </div>
+
+        <div class="auth-toggle">
+            <button id="loginTab" class="toggle-btn active">Login</button>
+            <button id="signupTab" class="toggle-btn">Sign Up</button>
+        </div>
+
+        <form id="loginForm">
+            <div class="form-group">
+                <label for="email">Email</label>
+                <input type="email" id="email" class="form-control" placeholder="Enter admin email" required>
+            </div>
+            <div class="form-group">
+                <label for="password">Password</label>
+                <input type="password" id="password" class="form-control" placeholder="Enter admin password" required>
+            </div>
+            <button type="submit" class="btn btn-primary">Login to Admin Panel</button>
+        </form>
+
+        <form id="signupForm" style="display: none;">
+            <div class="form-group">
+                <label for="signupUsername">Username</label>
+                <input type="text" id="signupUsername" class="form-control" placeholder="Choose admin username" required>
+            </div>
+            <div class="form-group">
+                <label for="signupEmail">Email</label>
+                <input type="email" id="signupEmail" class="form-control" placeholder="Enter admin email" required>
+            </div>
+            <div class="form-group">
+                <label for="signupPassword">Password</label>
+                <input type="password" id="signupPassword" class="form-control" placeholder="Choose admin password" required>
+            </div>
+            <div class="form-group">
+                <label for="confirmPassword">Confirm Password</label>
+                <input type="password" id="confirmPassword" class="form-control" placeholder="Confirm password" required>
+            </div>
+            <button type="submit" class="btn btn-primary">Create Admin Account</button>
+        </form>
+
+        <div class="back-link">
+            <a href="index.html">Back to Home</a>
+        </div>
+    </div>
+
+    <!-- Modal System -->
+    <script src="assets/js/modal.js"></script>
+    
+    <script type="module">
+        import { authService } from './assets/js/supabase-config.js';
+
+        // Toggle between login and signup
+        document.getElementById('loginTab').addEventListener('click', function() {
+            document.getElementById('loginForm').style.display = 'block';
+            document.getElementById('signupForm').style.display = 'none';
+            document.getElementById('loginTab').classList.add('active');
+            document.getElementById('signupTab').classList.remove('active');
+            document.getElementById('headerTitle').textContent = 'Admin Login';
+            document.getElementById('headerSubtitle').textContent = 'Access admin dashboard';
+        });
+
+        document.getElementById('signupTab').addEventListener('click', function() {
+            document.getElementById('loginForm').style.display = 'none';
+            document.getElementById('signupForm').style.display = 'block';
+            document.getElementById('signupTab').classList.add('active');
+            document.getElementById('loginTab').classList.remove('active');
+            document.getElementById('headerTitle').textContent = 'Admin Sign Up';
+            document.getElementById('headerSubtitle').textContent = 'Create new admin account';
+        });
+
+        // Login form handler
+        document.getElementById('loginForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+
+            if (!email || !password) {
+                modalSystem.warning('Missing Information', 'Please fill in all fields');
+                return;
+            }
+
+            // Show loading state
+            const submitBtn = e.target.querySelector('button[type="submit"]');
+            const originalText = submitBtn.textContent;
+            submitBtn.textContent = 'Signing in...';
+            submitBtn.disabled = true;
+
+            try {
+                console.log('🔐 Starting admin login with email:', email);
+                
+                const { data, error } = await authService.adminSignIn(email, password);
+                
+                console.log('📊 Admin login response:', { data, error });
+                
+                if (error) {
+                    console.error('❌ Admin login failed:', error);
+                    modalSystem.error('Login Failed', 'Login failed: ' + error.message);
+                    return;
+                }
+
+                if (data && data.user) {
+                    console.log('✅ Admin login successful!');
+                    
+                    // Store admin session with consistent key
+                    const adminData = {
+                        id: data.user.id,
+                        email: data.user.email,
+                        name: data.admin?.username || email.split('@')[0],
+                        adminId: data.admin?.admin_id,
+                        userType: 'admin'
+                    };
+                    
+                    sessionStorage.setItem('lms_user', JSON.stringify(adminData));
+                    console.log('💾 Admin session stored:', adminData);
+                    
+                    // Redirect to admin dashboard
+                    window.location.href = 'admin_dashboard.html';
+                } else {
+                    console.log('⚠️ No user data returned from login');
+                    modalSystem.warning('Login Issue', 'Login completed but no user data returned. Please try again.');
+                }
+            } catch (error) {
+                console.error('❌ Unexpected error during admin login:', error);
+                modalSystem.error('Error', 'An error occurred: ' + error.message);
+            } finally {
+                // Reset button state
+                submitBtn.textContent = originalText;
+                submitBtn.disabled = false;
+            }
+        });
+
+        // Signup form handler
+        document.getElementById('signupForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const username = document.getElementById('signupUsername').value;
+            const email = document.getElementById('signupEmail').value;
+            const password = document.getElementById('signupPassword').value;
+            const confirmPassword = document.getElementById('confirmPassword').value;
+
+            if (!username || !email || !password || !confirmPassword) {
+                modalSystem.warning('Missing Information', 'Please fill in all fields');
+                return;
+            }
+
+            if (password !== confirmPassword) {
+                modalSystem.warning('Password Mismatch', 'Passwords do not match');
+                return;
+            }
+
+            if (password.length < 6) {
+                modalSystem.warning('Password Too Short', 'Password must be at least 6 characters long');
+                return;
+            }
+
+            // Show loading state
+            const submitBtn = e.target.querySelector('button[type="submit"]');
+            const originalText = submitBtn.textContent;
+            submitBtn.textContent = 'Creating account...';
+            submitBtn.disabled = true;
+
+            try {
+                const userData = {
+                    username: username
+                };
+
+                const { data, error } = await authService.adminSignUp(email, password, userData);
+                
+                if (error) {
+                    modalSystem.error('Signup Failed', 'Signup failed: ' + error.message);
+                    return;
+                }
+
+                if (data && data.user) {
+                    modalSystem.success('Account Created', 'Admin account created successfully! Please check your email for verification link.');
+                    
+                    // Switch to login form
+                    document.getElementById('loginTab').click();
+                    document.getElementById('email').value = email;
+                }
+            } catch (error) {
+                modalSystem.error('Error', 'An error occurred: ' + error.message);
+            } finally {
+                // Reset button state
+                submitBtn.textContent = originalText;
+                submitBtn.disabled = false;
+            }
+        });
+
+        // Check if admin is already logged in from session storage
+        window.addEventListener('load', function() {
+            const admin = JSON.parse(sessionStorage.getItem('lms_user') || sessionStorage.getItem('admin'));
+            if (admin && admin.userType === 'admin') {
+                console.log('✅ Admin already logged in, redirecting to dashboard');
+                window.location.href = 'admin_dashboard.html';
+            }
+        });
+    </script>
+</body>
+</html>

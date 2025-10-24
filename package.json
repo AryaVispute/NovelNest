@@ -1,0 +1,26 @@
+{
+  "name": "NovelNest-library-management-system",
+  "version": "1.0.0",
+  "description": "A modern library management system frontend",
+  "main": "index.html",
+  "scripts": {
+    "start": "python -m http.server 8000",
+    "dev": "python -m http.server 8000",
+    "serve": "npx http-server"
+  },
+  "keywords": [
+    "library",
+    "management",
+    "system",
+    "frontend",
+    "javascript"
+  ],
+  "author": "Your Name",
+  "license": "MIT",
+  "dependencies": {
+    "@supabase/supabase-js": "^2.39.0"
+  },
+  "devDependencies": {
+    "http-server": "^14.1.1"
+  }
+}

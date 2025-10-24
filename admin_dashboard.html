@@ -1,0 +1,1264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - NovelNest MS</title>
+    <link rel="stylesheet" href="assets/css/skeleton.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        :root {
+            --primary: #87CEEB;
+            --primary-dark: #6BB6E8;
+            --background: #F8FAFC;
+            --surface: #FFFFFF;
+            --text: #1E293B;
+            --text-light: #64748B;
+            --border: #E2E8F0;
+            --success: #10B981;
+            --warning: #F59E0B;
+            --error: #EF4444;
+        }
+
+        body {
+            background: var(--background);
+            color: var(--text);
+            position: relative;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                linear-gradient(45deg, transparent 49%, #e5e7eb 49%, #e5e7eb 51%, transparent 51%),
+                linear-gradient(-45deg, transparent 49%, #e5e7eb 49%, #e5e7eb 51%, transparent 51%);
+            background-size: 40px 40px;
+            -webkit-mask-image: radial-gradient(ellipse 100% 80% at 50% 100%, #000 50%, transparent 90%);
+            mask-image: radial-gradient(ellipse 100% 80% at 50% 100%, #000 50%, transparent 90%);
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        .navbar {
+            background: var(--surface);
+            padding: 1rem 2rem;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .brand {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .brand-logo {
+            width: 30px;
+            height: 30px;
+            border-radius: 6px;
+            object-fit: cover;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: var(--text);
+            font-weight: 500;
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .nav-links a:hover, .nav-links a.active {
+            background: var(--primary);
+            color: white;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #87CEEB, #6BB6E8);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 0 2rem;
+        }
+
+        .dashboard-header {
+            margin-bottom: 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .dashboard-header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .dashboard-header p {
+            color: var(--text-light);
+            font-size: 1.1rem;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin: 2rem 0;
+        }
+
+        .stat-card {
+            background: var(--surface);
+            padding: 1.5rem;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            border-left: 4px solid var(--primary);
+        }
+
+        .stat-card.success {
+            border-left-color: var(--success);
+        }
+
+        .stat-card.warning {
+            border-left-color: var(--warning);
+        }
+
+        .stat-card.error {
+            border-left-color: var(--error);
+        }
+
+        .stat-card.info {
+            border-left-color: #3B82F6;
+        }
+
+        .stat-value {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: var(--primary);
+        }
+
+        .stat-card.success .stat-value {
+            color: var(--success);
+        }
+
+        .stat-card.warning .stat-value {
+            color: var(--warning);
+        }
+
+        .stat-card.error .stat-value {
+            color: var(--error);
+        }
+
+        .stat-label {
+            color: var(--text-light);
+            font-size: 0.9rem;
+        }
+
+        .card {
+            background: var(--surface);
+            padding: 2rem;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+            margin-bottom: 2rem;
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .card-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-dark);
+        }
+
+        .btn-success {
+            border: 2px solid var(--primary);
+            background-color: white;
+            color: var(--primary);
+        }
+
+        .btn-success:hover {
+            background: var(--primary-dark);
+            color: white;
+
+        }
+
+        .btn-error {
+            background: var(--error);
+            color: white;
+        }
+
+        .btn-sm {
+            padding: 6px 12px;
+            font-size: 0.8rem;
+        }
+
+        .btn-sm:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+        }
+
+        .btn-error:hover {
+            background: #DC2626 !important;
+            transform: translateY(-1px);
+            box-shadow: 0 2px 8px rgba(239, 68, 68, 0.3);
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-dark) !important;
+            transform: translateY(-1px);
+            box-shadow: 0 2px 8px rgba(135, 206, 235, 0.3);
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 0.5rem;
+            align-items: center;
+        }
+
+        .edit-btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-weight: 500;
+        }
+
+        .delete-btn {
+            background: var(--error);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-weight: 500;
+        }
+
+        .tabs {
+            display: flex;
+            border-bottom: 2px solid var(--border);
+            margin-bottom: 2rem;
+            gap: 1rem;
+        }
+
+        .tab {
+            padding: 1rem 2rem;
+            cursor: pointer;
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+
+        .tab.active {
+            border-bottom-color: var(--primary);
+            color: var(--primary);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .table {
+            width: 100%;
+            border-collapse: collapse;
+            background: var(--surface);
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .table th, .table td {
+            padding: 1rem;
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .table th {
+            background: #F8FAFC;
+            font-weight: 600;
+            color: var(--text);
+        }
+
+        .badge {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+
+        .badge-primary {
+            background: #DBEAFE;
+            color: var(--primary);
+        }
+
+        .badge-success {
+            background: #D1FAE5;
+            color: var(--success);
+        }
+
+        .badge-warning {
+            background: #FEF3C7;
+            color: #D97706;
+        }
+
+        .form-group {
+            margin-bottom: 1rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 8px 12px;
+            border: 2px solid var(--border);
+            border-radius: 6px;
+            font-size: 0.9rem;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="brand">
+            <img src="assets/ebook.png" alt="NovelNest Logo" class="brand-logo">
+            NovelNest
+        </div>
+        <div class="nav-links">
+            <a href="admin_dashboard.html" class="active">Dashboard</a>
+            <a href="admin_profile.html">Profile</a>
+        </div>
+        <div class="user-info">
+            <span>Hello, Admin</span>
+            <div class="avatar" onclick="window.location.href='admin_profile.html'" style="cursor: pointer;">A</div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="dashboard-header">
+            <div>
+                <h1>Admin Dashboard</h1>
+                <p>Manage library resources and users</p>
+            </div>
+            <button class="btn btn-primary" onclick="refreshDashboard()" style="margin-left: auto;">
+                🔄 Refresh Data
+            </button>
+        </div>
+
+        <!-- Quick Stats -->
+        <div class="stats" id="quick-stats-skeleton">
+            <div class="stat-card">
+                <div class="skeleton skeleton-text" style="height: 40px; width: 80px; margin-bottom: 0.5rem;"></div>
+                <div class="skeleton skeleton-text" style="height: 16px; width: 120px;"></div>
+            </div>
+            <div class="stat-card success">
+                <div class="skeleton skeleton-text" style="height: 40px; width: 80px; margin-bottom: 0.5rem;"></div>
+                <div class="skeleton skeleton-text" style="height: 16px; width: 120px;"></div>
+            </div>
+            <div class="stat-card warning">
+                <div class="skeleton skeleton-text" style="height: 40px; width: 80px; margin-bottom: 0.5rem;"></div>
+                <div class="skeleton skeleton-text" style="height: 16px; width: 120px;"></div>
+            </div>
+            <div class="stat-card error">
+                <div class="skeleton skeleton-text" style="height: 40px; width: 80px; margin-bottom: 0.5rem;"></div>
+                <div class="skeleton skeleton-text" style="height: 16px; width: 120px;"></div>
+            </div>
+        </div>
+
+        <!-- Actual Quick Stats (hidden initially) -->
+        <div class="stats" id="quick-stats-content" style="display: none;">
+            <div class="stat-card">
+                <div class="stat-value" id="totalBooks">0</div>
+                <div class="stat-label">Available Books</div>
+            </div>
+            <div class="stat-card success">
+                <div class="stat-value" id="availableBooks">0</div>
+                <div class="stat-label">Currently Available</div>
+            </div>
+            <div class="stat-card warning">
+                <div class="stat-value" id="issuedBooks">0</div>
+                <div class="stat-label">Currently Issued</div>
+            </div>
+            <div class="stat-card error">
+                <div class="stat-value" id="overdueBooks">0</div>
+                <div class="stat-label">Overdue Books</div>
+            </div>
+        </div>
+
+        <!-- Tabs -->
+        <div class="tabs">
+            <div class="tab active" onclick="showTab('dashboard')">📊 Dashboard</div>
+            <div class="tab" onclick="showTab('books')">📖 Manage Books</div>
+            <div class="tab" onclick="showTab('students')">👥 Manage Students</div>
+            <div class="tab" onclick="showTab('issued')">📚 Issued Books</div>
+        </div>
+
+        <!-- Dashboard Tab -->
+        <div id="dashboard" class="tab-content active">
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">Recent Activities</h2>
+                </div>
+                <!-- Skeleton Loading for Recent Activities -->
+                <div id="recent-activities-skeleton" class="skeleton-card">
+                    <table class="skeleton-table">
+                        <thead>
+                            <tr>
+                                <th>Student</th>
+                                <th>Book</th>
+                                <th>Date</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr><td><div class="skeleton skeleton-text skeleton-table-row"></div></td><td><div class="skeleton skeleton-text skeleton-table-row"></div></td><td><div class="skeleton skeleton-text skeleton-table-row"></div></td><td><div class="skeleton skeleton-text skeleton-table-row"></div></td></tr>
+                            <tr><td><div class="skeleton skeleton-text skeleton-table-row"></div></td><td><div class="skeleton skeleton-text skeleton-table-row"></div></td><td><div class="skeleton skeleton-text skeleton-table-row"></div></td><td><div class="skeleton skeleton-text skeleton-table-row"></div></td></tr>
+                            <tr><td><div class="skeleton skeleton-text skeleton-table-row"></div></td><td><div class="skeleton skeleton-text skeleton-table-row"></div></td><td><div class="skeleton skeleton-text skeleton-table-row"></div></td><td><div class="skeleton skeleton-text skeleton-table-row"></div></td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                
+                <!-- Actual Table (hidden initially) -->
+                <table class="table" id="recent-activities-table" style="display: none;">
+                    <thead>
+                        <tr>
+                            <th>Student</th>
+                            <th>Book</th>
+                            <th>Date</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="recentActivities">
+                        <!-- Populated by JS -->
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">Quick Actions</h2>
+                </div>
+                <div style="display: flex; gap: 1rem; flex-wrap: wrap;">
+                    <button class="btn btn-primary" onclick="showAddBookModal()">Add New Book</button>
+                    <button class="btn btn-success" onclick="showAddStudentModal()">Add New Student</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Manage Books Tab -->
+        <div id="books" class="tab-content">
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">Manage Books</h2>
+                    <button class="btn btn-primary" onclick="showAddBookModal()">Add New Book</button>
+                </div>
+                <!-- Skeleton Loading for Books Table -->
+                <div id="books-skeleton" class="skeleton-card">
+                    <table class="skeleton-table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Title</th>
+                                <th>Author</th>
+                                <th>Category</th>
+                                <th>Available</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr><td><div class="skeleton skeleton-text skeleton-table-row"></div></td><td><div class="skeleton skeleton-text skeleton-table-row"></div></td><td><div class="skeleton skeleton-text skeleton-table-row"></div></td><td><div class="skeleton skeleton-text skeleton-table-row"></div></td><td><div class="skeleton skeleton-text skeleton-table-row"></div></td><td><div class="skeleton skeleton-button-group"><div class="skeleton skeleton-button"></div><div class="skeleton skeleton-button"></div></div></td></tr>
+                            <tr><td><div class="skeleton skeleton-text skeleton-table-row"></div></td><td><div class="skeleton skeleton-text skeleton-table-row"></div></td><td><div class="skeleton skeleton-text skeleton-table-row"></div></td><td><div class="skeleton skeleton-text skeleton-table-row"></div></td><td><div class="skeleton skeleton-text skeleton-table-row"></div></td><td><div class="skeleton skeleton-button-group"><div class="skeleton skeleton-button"></div><div class="skeleton skeleton-button"></div></div></td></tr>
+                            <tr><td><div class="skeleton skeleton-text skeleton-table-row"></div></td><td><div class="skeleton skeleton-text skeleton-table-row"></div></td><td><div class="skeleton skeleton-text skeleton-table-row"></div></td><td><div class="skeleton skeleton-text skeleton-table-row"></div></td><td><div class="skeleton skeleton-text skeleton-table-row"></div></td><td><div class="skeleton skeleton-button-group"><div class="skeleton skeleton-button"></div><div class="skeleton skeleton-button"></div></div></td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                
+                <!-- Actual Books Table (hidden initially) -->
+                <table class="table" id="books-table" style="display: none;">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Title</th>
+                            <th>Author</th>
+                            <th>Category</th>
+                            <th>Available</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="booksTable">
+                        <!-- Populated by JS -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Manage Students Tab -->
+        <div id="students" class="tab-content">
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">Manage Students</h2>
+                    <button class="btn btn-primary" onclick="showAddStudentModal()">Add New Student</button>
+                </div>
+                <!-- Skeleton Loading for Students Table -->
+                <div id="students-skeleton" class="skeleton-card">
+                    <table class="skeleton-table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Name</th>
+                                <th>Email</th>
+                                <th>Department</th>
+                                <th>Books Issued</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr><td><div class="skeleton skeleton-text skeleton-table-row"></div></td><td><div class="skeleton skeleton-text skeleton-table-row"></div></td><td><div class="skeleton skeleton-text skeleton-table-row"></div></td><td><div class="skeleton skeleton-text skeleton-table-row"></div></td><td><div class="skeleton skeleton-text skeleton-table-row"></div></td></tr>
+                            <tr><td><div class="skeleton skeleton-text skeleton-table-row"></div></td><td><div class="skeleton skeleton-text skeleton-table-row"></div></td><td><div class="skeleton skeleton-text skeleton-table-row"></div></td><td><div class="skeleton skeleton-text skeleton-table-row"></div></td><td><div class="skeleton skeleton-text skeleton-table-row"></div></td></tr>
+                            <tr><td><div class="skeleton skeleton-text skeleton-table-row"></div></td><td><div class="skeleton skeleton-text skeleton-table-row"></div></td><td><div class="skeleton skeleton-text skeleton-table-row"></div></td><td><div class="skeleton skeleton-text skeleton-table-row"></div></td><td><div class="skeleton skeleton-text skeleton-table-row"></div></td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                
+                <!-- Actual Students Table (hidden initially) -->
+                <table class="table" id="students-table" style="display: none;">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Name</th>
+                            <th>Email</th>
+                            <th>Department</th>
+                            <th>Books Issued</th>
+                        </tr>
+                    </thead>
+                    <tbody id="studentsTable">
+                        <!-- Populated by JS -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Issued Books Tab -->
+        <div id="issued" class="tab-content">
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">Issued Books</h2>
+                </div>
+                <!-- Skeleton Loading for Issued Books Table -->
+                <div id="issued-skeleton" class="skeleton-card">
+                    <table class="skeleton-table">
+                        <thead>
+                            <tr>
+                                <th>Issue ID</th>
+                                <th>Book</th>
+                                <th>Student</th>
+                                <th>Issue Date</th>
+                                <th>Due Date</th>
+                                <th>Status</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr><td><div class="skeleton skeleton-text skeleton-table-row"></div></td><td><div class="skeleton skeleton-text skeleton-table-row"></div></td><td><div class="skeleton skeleton-text skeleton-table-row"></div></td><td><div class="skeleton skeleton-text skeleton-table-row"></div></td><td><div class="skeleton skeleton-text skeleton-table-row"></div></td><td><div class="skeleton skeleton-text skeleton-table-row"></div></td><td><div class="skeleton skeleton-button"></div></td></tr>
+                            <tr><td><div class="skeleton skeleton-text skeleton-table-row"></div></td><td><div class="skeleton skeleton-text skeleton-table-row"></div></td><td><div class="skeleton skeleton-text skeleton-table-row"></div></td><td><div class="skeleton skeleton-text skeleton-table-row"></div></td><td><div class="skeleton skeleton-text skeleton-table-row"></div></td><td><div class="skeleton skeleton-text skeleton-table-row"></div></td><td><div class="skeleton skeleton-button"></div></td></tr>
+                            <tr><td><div class="skeleton skeleton-text skeleton-table-row"></div></td><td><div class="skeleton skeleton-text skeleton-table-row"></div></td><td><div class="skeleton skeleton-text skeleton-table-row"></div></td><td><div class="skeleton skeleton-text skeleton-table-row"></div></td><td><div class="skeleton skeleton-text skeleton-table-row"></div></td><td><div class="skeleton skeleton-text skeleton-table-row"></div></td><td><div class="skeleton skeleton-button"></div></td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                
+                <!-- Actual Issued Books Table (hidden initially) -->
+                <table class="table" id="issued-table" style="display: none;">
+                    <thead>
+                        <tr>
+                            <th>Issue ID</th>
+                            <th>Book</th>
+                            <th>Student</th>
+                            <th>Issue Date</th>
+                            <th>Due Date</th>
+                            <th>Status</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="issuedTable">
+                        <!-- Populated by JS -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal System -->
+    <script src="assets/js/modal.js"></script>
+
+    <script type="module">
+        // Check admin authentication
+        const admin = JSON.parse(sessionStorage.getItem('lms_user') || sessionStorage.getItem('admin'));
+        if (!admin || admin.userType !== 'admin') {
+            window.location.href = 'admin_login.html';
+        }
+
+        let supabase;
+        let dashboardData = {};
+
+        // Initialize Supabase and load dashboard data
+        async function initializeDashboard() {
+            try {
+                console.log('🔧 Initializing Supabase for admin dashboard...');
+                
+                const { createClient } = await import('https://cdn.skypack.dev/@supabase/supabase-js@2.39.0');
+                const supabaseUrl = 'https://zwjrlhqiccpaxsqmzgid.supabase.co';
+                const supabaseKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inp3anJsaHFpY2NwYXhzcW16Z2lkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjEyMzY4NjIsImV4cCI6MjA3NjgxMjg2Mn0.pV71OiIvmV-14LwUsW95LdsLeGjuHnExYJI9OZyXz-8';
+                supabase = createClient(supabaseUrl, supabaseKey);
+                
+                console.log('✅ Supabase initialized for admin dashboard');
+                
+                // Update user info
+                document.querySelector('.user-info span').textContent = `Hello, ${admin.name}`;
+                document.querySelector('.avatar').textContent = admin.name.charAt(0).toUpperCase();
+                
+                await loadDashboardData();
+                
+            } catch (error) {
+                console.error('❌ Error initializing admin dashboard:', error);
+                loadDemoData();
+            }
+        }
+
+        // Load real data from database
+        async function loadDashboardData() {
+            try {
+                console.log('📊 Loading admin dashboard data from database...');
+                
+                // Fetch all data in parallel
+                const [booksResult, studentsResult, issuedResult] = await Promise.all([
+                    supabase.from('books').select('*').order('id'),
+                    supabase.from('students').select('*').order('id'),
+                    supabase.from('book_issues')
+                        .select(`
+                            issue_id,
+                            book_id,
+                            user_id,
+                            issue_date,
+                            due_date,
+                            return_date,
+                            status,
+                            books (
+                                title,
+                                author,
+                                quantity
+                            )
+                        `)
+                        .order('issue_date', { ascending: false })
+                ]);
+
+                console.log('📚 Books data:', booksResult);
+                console.log('👥 Students data:', studentsResult);
+                console.log('📖 Issued books data:', issuedResult);
+
+                if (booksResult.error) {
+                    console.error('❌ Books error:', booksResult.error);
+                    throw booksResult.error;
+                }
+                if (studentsResult.error) {
+                    console.error('❌ Students error:', studentsResult.error);
+                    throw studentsResult.error;
+                }
+                if (issuedResult.error) {
+                    console.error('❌ Issued books error:', issuedResult.error);
+                    throw issuedResult.error;
+                }
+
+                dashboardData = {
+                    books: booksResult.data || [],
+                    students: studentsResult.data || [],
+                    issued: issuedResult.data || []
+                };
+
+                console.log('✅ Dashboard data loaded successfully:', dashboardData);
+                updateDashboard();
+                
+            } catch (error) {
+                console.error('❌ Error loading dashboard data:', error);
+                modalSystem.error('Database Error', 'Failed to load dashboard data. Please refresh the page.');
+                loadDemoData();
+            }
+        }
+
+        // Update dashboard UI with real data
+        function updateDashboard() {
+            console.log('📊 Updating admin dashboard with data:', dashboardData);
+            
+            // Hide skeleton loaders and show actual content
+            document.getElementById('quick-stats-skeleton').style.display = 'none';
+            document.getElementById('quick-stats-content').style.display = 'grid';
+            document.getElementById('recent-activities-skeleton').style.display = 'none';
+            document.getElementById('recent-activities-table').style.display = 'table';
+            document.getElementById('books-skeleton').style.display = 'none';
+            document.getElementById('books-table').style.display = 'table';
+            document.getElementById('students-skeleton').style.display = 'none';
+            document.getElementById('students-table').style.display = 'table';
+            document.getElementById('issued-skeleton').style.display = 'none';
+            document.getElementById('issued-table').style.display = 'table';
+            
+            // Calculate Quick Stats from database data
+            const totalBooks = dashboardData.books.length;
+            const availableBooks = dashboardData.books.filter(b => (b.quantity || 0) > 0).length;
+            const currentlyIssued = dashboardData.issued.filter(i => 
+                i.status === 'Issued' || i.status === 'issued' || i.status === 'Active'
+            ).length;
+            
+            // Calculate overdue books
+            const todayDate = new Date();
+            const overdueBooks = dashboardData.issued.filter(i => {
+                if (i.status === 'Issued' || i.status === 'issued' || i.status === 'Active') {
+                    const dueDate = new Date(i.due_date);
+                    return dueDate < todayDate;
+                }
+                return false;
+            }).length;
+
+            console.log('📊 Quick Statistics calculated:', {
+                totalBooks,
+                availableBooks,
+                currentlyIssued,
+                overdueBooks
+            });
+            
+            // Update Quick Stats
+            document.getElementById('totalBooks').textContent = totalBooks.toLocaleString();
+            document.getElementById('availableBooks').textContent = availableBooks.toLocaleString();
+            document.getElementById('issuedBooks').textContent = currentlyIssued.toLocaleString();
+            document.getElementById('overdueBooks').textContent = overdueBooks;
+
+            // Populate recent activities
+            const activitiesTbody = document.getElementById('recentActivities');
+            activitiesTbody.innerHTML = '';
+            
+            const recentIssues = dashboardData.issued.slice(0, 5);
+            if (recentIssues.length > 0) {
+                for (const issue of recentIssues) {
+                    // Get book and student details
+                    const book = dashboardData.books.find(b => b.id === issue.book_id);
+                    const student = dashboardData.students.find(s => s.user_id === issue.user_id);
+                    
+                    const row = document.createElement('tr');
+                    const isReturned = issue.status === 'Returned' || issue.status === 'returned';
+                    const isIssued = issue.status === 'Issued' || issue.status === 'issued';
+                    
+                    let statusBadge = '';
+                    if (isReturned) {
+                        statusBadge = '<span class="badge badge-success">Returned</span>';
+                    } else if (isIssued) {
+                        statusBadge = '<span class="badge badge-warning">Issued</span>';
+                    }
+
+                    row.innerHTML = `
+                        <td>${student?.full_name || 'Unknown Student'}</td>
+                        <td><strong>${book?.title || 'Unknown Book'}</strong></td>
+                        <td>${issue.issue_date}</td>
+                        <td>${statusBadge}</td>
+                    `;
+                    activitiesTbody.appendChild(row);
+                }
+            } else {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td colspan="4" style="text-align: center; color: var(--text-light); padding: 2rem;">
+                        No recent activities found.
+                    </td>
+                `;
+                activitiesTbody.appendChild(row);
+            }
+
+            // Populate books table
+            const booksTbody = document.getElementById('booksTable');
+            booksTbody.innerHTML = '';
+            
+            if (dashboardData.books.length > 0) {
+                dashboardData.books.forEach(book => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${book.id}</td>
+                    <td><strong>${book.title}</strong></td>
+                    <td>${book.author}</td>
+                    <td><span class="badge badge-primary">${book.category}</span></td>
+                        <td>${book.quantity || 0}</td>
+                    <td>
+                        <div class="action-buttons">
+                            <button class="btn btn-primary btn-sm edit-btn" onclick="editBook(${book.id})">
+                                ✏️ Edit
+                            </button>
+                            <button class="btn btn-error btn-sm delete-btn" onclick="deleteBook(${book.id})">
+                                🗑️ Delete
+                            </button>
+                        </div>
+                    </td>
+                `;
+                booksTbody.appendChild(row);
+            });
+            } else {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td colspan="6" style="text-align: center; color: var(--text-light); padding: 2rem;">
+                        No books found. <button class="btn btn-primary btn-sm" onclick="showAddBookModal()">Add First Book</button>
+                    </td>
+                `;
+                booksTbody.appendChild(row);
+            }
+
+            // Populate students table
+            const studentsTbody = document.getElementById('studentsTable');
+            studentsTbody.innerHTML = '';
+            
+            if (dashboardData.students.length > 0) {
+                dashboardData.students.forEach(student => {
+                    const booksIssued = dashboardData.issued.filter(i => 
+                        i.user_id === student.user_id && (i.status === 'Issued' || i.status === 'issued')
+                    ).length;
+                    
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td>${student.id}</td>
+                        <td><strong>${student.full_name}</strong></td>
+                        <td>${student.email}</td>
+                        <td><span class="badge badge-primary">${student.student_id}</span></td>
+                        <td>${booksIssued}</td>
+                    `;
+                    studentsTbody.appendChild(row);
+                });
+            } else {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td colspan="5" style="text-align: center; color: var(--text-light); padding: 2rem;">
+                        No students found.
+                    </td>
+                `;
+                studentsTbody.appendChild(row);
+            }
+
+            // Populate issued books table
+            const issuedTbody = document.getElementById('issuedTable');
+            issuedTbody.innerHTML = '';
+            
+            if (dashboardData.issued.length > 0) {
+                for (const issue of dashboardData.issued) {
+                    // Get book and student details
+                    const book = dashboardData.books.find(b => b.id === issue.book_id);
+                    const student = dashboardData.students.find(s => s.user_id === issue.user_id);
+                    
+                    const row = document.createElement('tr');
+                    const isReturned = issue.status === 'Returned' || issue.status === 'returned';
+                    const isIssued = issue.status === 'Issued' || issue.status === 'issued';
+                    
+                    let statusBadge = '';
+                    if (isReturned) {
+                        statusBadge = '<span class="badge badge-success">Returned</span>';
+                    } else if (isIssued) {
+                        statusBadge = '<span class="badge badge-warning">Issued</span>';
+                    }
+
+                    row.innerHTML = `
+                        <td>${issue.issue_id || issue.id}</td>
+                        <td><strong>${book?.title || 'Unknown Book'}</strong></td>
+                        <td>${student?.full_name || 'Unknown Student'}</td>
+                        <td>${issue.issue_date}</td>
+                        <td>${issue.due_date}</td>
+                        <td>${statusBadge}</td>
+                        <td>
+                            ${isIssued ? 
+                                `<button class="btn btn-success btn-sm" onclick="markReturned(${issue.issue_id || issue.id})">Mark Returned</button>` :
+                                '<span style="color: var(--text-light);">Returned</span>'
+                            }
+                        </td>
+                    `;
+                    issuedTbody.appendChild(row);
+                }
+            } else {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td colspan="7" style="text-align: center; color: var(--text-light); padding: 2rem;">
+                        No books issued yet.
+                    </td>
+                `;
+                issuedTbody.appendChild(row);
+            }
+        }
+
+        // Fallback to demo data if database fails
+        function loadDemoData() {
+            console.log('⚠️ Loading demo data as fallback');
+            
+            const demoData = {
+                books: [
+                    { id: 1, title: "Database Management Systems", author: "Korth", category: "CS", quantity: 5 },
+                    { id: 2, title: "Introduction to Algorithms", author: "Cormen", category: "CS", quantity: 2 },
+                    { id: 3, title: "Operating System Concepts", author: "Silberschatz", category: "CS", quantity: 0 },
+                    { id: 4, title: "Computer Networks", author: "Tanenbaum", category: "CS", quantity: 3 },
+                    { id: 5, title: "Web Development with React", author: "Wes Bos", category: "IT", quantity: 4 }
+                ],
+                students: [
+                    { id: 1, full_name: "Teresa Nair", email: "teresa@gmail.com", student_id: "STU001" },
+                    { id: 2, full_name: "Arya Vispute", email: "arya@gmail.com", student_id: "STU002" },
+                    { id: 3, full_name: "Alex Johnson", email: "alex@gmail.com", student_id: "STU003" }
+                ],
+                issued: [
+                    { issue_id: 1, book_id: 1, user_id: 'demo-user-1', issue_date: '2025-10-01', due_date: '2025-10-15', status: 'Issued' },
+                    { issue_id: 2, book_id: 2, user_id: 'demo-user-2', issue_date: '2025-09-25', due_date: '2025-10-09', status: 'Issued' },
+                    { issue_id: 3, book_id: 5, user_id: 'demo-user-1', issue_date: '2025-09-20', due_date: '2025-10-04', status: 'Returned' }
+                ]
+            };
+
+            // Update user info
+            document.querySelector('.user-info span').textContent = `Hello, ${admin.name}`;
+            document.querySelector('.avatar').textContent = admin.name.charAt(0).toUpperCase();
+
+            dashboardData = demoData;
+            updateDashboard();
+        }
+
+        // Tab navigation
+        window.showTab = function(tabName) {
+            // Hide all tabs
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+
+            // Show selected tab
+            document.getElementById(tabName).classList.add('active');
+            
+            // Activate tab button - find the correct tab button
+            document.querySelectorAll('.tab').forEach(tab => {
+                if (tab.onclick && tab.onclick.toString().includes(tabName)) {
+                    tab.classList.add('active');
+                }
+            });
+        }
+
+        // Modal functions
+        window.showAddBookModal = async function() {
+            // Create a form modal for adding books
+            const formHtml = `
+                <div style="display: flex; flex-direction: column; gap: 1rem;">
+                    <div>
+                        <label style="display: block; margin-bottom: 0.5rem; font-weight: 500;">Book Title *</label>
+                        <input type="text" id="book-title" placeholder="Enter book title" style="width: 100%; padding: 0.75rem; border: 2px solid #E2E8F0; border-radius: 8px; font-size: 1rem;" required>
+                    </div>
+                    <div>
+                        <label style="display: block; margin-bottom: 0.5rem; font-weight: 500;">Author *</label>
+                        <input type="text" id="book-author" placeholder="Enter author name" style="width: 100%; padding: 0.75rem; border: 2px solid #E2E8F0; border-radius: 8px; font-size: 1rem;" required>
+                    </div>
+                    <div>
+                        <label style="display: block; margin-bottom: 0.5rem; font-weight: 500;">Category *</label>
+                        <select id="book-category" style="width: 100%; padding: 0.75rem; border: 2px solid #E2E8F0; border-radius: 8px; font-size: 1rem;" required>
+                            <option value="">Select category</option>
+                            <option value="CS">Computer Science</option>
+                            <option value="IT">Information Technology</option>
+                            <option value="AI-ML">AI & Machine Learning</option>
+                            <option value="Data Science">Data Science</option>
+                            <option value="SE">Software Engineering</option>
+                            <option value="ECE">Electronics & Communication</option>
+                            <option value="ME">Mechanical Engineering</option>
+                            <option value="CE">Civil Engineering</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label style="display: block; margin-bottom: 0.5rem; font-weight: 500;">Available Quantity *</label>
+                        <input type="number" id="book-quantity" placeholder="Enter available quantity" min="0" style="width: 100%; padding: 0.75rem; border: 2px solid #E2E8F0; border-radius: 8px; font-size: 1rem;" required>
+                    </div>
+                    <div>
+                        <label style="display: block; margin-bottom: 0.5rem; font-weight: 500;">ISBN (Optional)</label>
+                        <input type="text" id="book-isbn" placeholder="Enter ISBN" style="width: 100%; padding: 0.75rem; border: 2px solid #E2E8F0; border-radius: 8px; font-size: 1rem;">
+                    </div>
+                    <div>
+                        <label style="display: block; margin-bottom: 0.5rem; font-weight: 500;">Description (Optional)</label>
+                        <textarea id="book-description" placeholder="Enter book description" rows="3" style="width: 100%; padding: 0.75rem; border: 2px solid #E2E8F0; border-radius: 8px; font-size: 1rem; resize: vertical;"></textarea>
+                    </div>
+                </div>
+            `;
+
+            modalSystem.show({
+                type: 'info',
+                title: 'Add New Book',
+                message: formHtml,
+                showCancel: true,
+                confirmText: 'Add Book',
+                cancelText: 'Cancel',
+                onConfirm: async () => {
+                    const title = document.getElementById('book-title').value;
+                    const author = document.getElementById('book-author').value;
+                    const category = document.getElementById('book-category').value;
+                    const quantity = document.getElementById('book-quantity').value;
+                    const isbn = document.getElementById('book-isbn').value;
+                    const description = document.getElementById('book-description').value;
+
+            if (title && author && category && quantity) {
+                try {
+                    if (!supabase) {
+                                modalSystem.error('Database Error', 'Database connection not available. Please refresh the page.');
+                        return;
+                    }
+
+                    const { data, error } = await supabase
+                        .from('books')
+                        .insert([{
+                            title: title,
+                            author: author,
+                            category: category,
+                            quantity: parseInt(quantity),
+                            isbn: isbn || null,
+                            description: description || null
+                        }])
+                        .select();
+
+                    if (error) {
+                        console.error('❌ Error adding book:', error);
+                                modalSystem.error('Error Adding Book', 'Error adding book: ' + error.message);
+                        return;
+                    }
+
+                    console.log('✅ Book added successfully:', data);
+                            modalSystem.success('Success', 'Book added successfully!');
+                    await loadDashboardData(); // Reload data
+                } catch (error) {
+                    console.error('❌ Error adding book:', error);
+                            modalSystem.error('Error Adding Book', 'Error adding book: ' + error.message);
+                }
+                    } else {
+                        modalSystem.warning('Missing Information', 'Please fill in all required fields (Title, Author, Category, and Quantity).');
+            }
+                }
+            });
+        }
+
+        window.showAddStudentModal = function() {
+            modalSystem.info('Student Registration', 'Student registration is handled through the student signup process. Students can register themselves using the student signup page.');
+        }
+
+        window.editBook = async function(bookId) {
+            const book = dashboardData.books.find(b => b.id === bookId);
+            modalSystem.prompt(
+                'Edit Book Quantity',
+                `Edit available quantity for "${book.title}":`,
+                book.quantity.toString(),
+                async (newQuantity) => {
+                    if (newQuantity !== null && newQuantity !== '') {
+                try {
+                    if (!supabase) {
+                                modalSystem.error('Database Error', 'Database connection not available. Please refresh the page.');
+                        return;
+                    }
+
+                    const { error } = await supabase
+                        .from('books')
+                        .update({ quantity: parseInt(newQuantity) })
+                        .eq('id', bookId);
+
+                    if (error) {
+                        console.error('❌ Error updating book:', error);
+                                modalSystem.error('Error Updating Book', 'Error updating book: ' + error.message);
+                        return;
+                    }
+
+                    console.log('✅ Book updated successfully');
+                            modalSystem.success('Success', 'Book updated successfully!');
+                    await loadDashboardData(); // Reload data
+                } catch (error) {
+                    console.error('❌ Error updating book:', error);
+                            modalSystem.error('Error Updating Book', 'Error updating book: ' + error.message);
+                }
+            }
+                }
+            );
+        }
+
+        window.deleteBook = async function(bookId) {
+            const book = dashboardData.books.find(b => b.id === bookId);
+            modalSystem.confirm(
+                'Delete Book',
+                `Are you sure you want to delete "${book.title}"? This action cannot be undone.`,
+                async () => {
+                try {
+                    if (!supabase) {
+                            modalSystem.error('Database Error', 'Database connection not available. Please refresh the page.');
+                        return;
+                    }
+
+                    const { error } = await supabase
+                        .from('books')
+                        .delete()
+                        .eq('id', bookId);
+
+                    if (error) {
+                        console.error('❌ Error deleting book:', error);
+                            modalSystem.error('Error Deleting Book', 'Error deleting book: ' + error.message);
+                        return;
+                    }
+
+                    console.log('✅ Book deleted successfully');
+                        modalSystem.success('Success', 'Book deleted successfully!');
+                    await loadDashboardData(); // Reload data
+                } catch (error) {
+                    console.error('❌ Error deleting book:', error);
+                        modalSystem.error('Error Deleting Book', 'Error deleting book: ' + error.message);
+                }
+            }
+            );
+        }
+
+        window.markReturned = async function(issueId) {
+            const issue = dashboardData.issued.find(i => (i.issue_id || i.id) === issueId);
+            modalSystem.confirm(
+                'Mark Book as Returned',
+                `Mark "${issue.books?.title || 'this book'}" as returned?`,
+                async () => {
+                try {
+                    if (!supabase) {
+                            modalSystem.error('Database Error', 'Database connection not available. Please refresh the page.');
+                        return;
+                    }
+
+                    // Update issue status
+                    const { error: issueError } = await supabase
+                        .from('book_issues')
+                        .update({ 
+                            status: 'Returned',
+                            return_date: new Date().toISOString().split('T')[0]
+                        })
+                        .eq('issue_id', issueId);
+
+                    if (issueError) {
+                        console.error('❌ Error updating issue status:', issueError);
+                            modalSystem.error('Error Updating Status', 'Error updating issue status: ' + issueError.message);
+                        return;
+                    }
+
+                    // Update book quantity - increment by 1
+                    const currentBook = dashboardData.books.find(b => b.id === issue.book_id);
+                    if (currentBook) {
+                        const { error: bookError } = await supabase
+                            .from('books')
+                            .update({ quantity: (currentBook.quantity || 0) + 1 })
+                            .eq('id', issue.book_id);
+
+                        if (bookError) {
+                            console.error('❌ Error updating book quantity:', bookError);
+                            // Still show success for the main action
+                        }
+                    }
+
+                    console.log('✅ Book marked as returned');
+                        modalSystem.success('Success', 'Book marked as returned!');
+                    await loadDashboardData(); // Reload data
+                } catch (error) {
+                    console.error('❌ Error marking book as returned:', error);
+                        modalSystem.error('Error Marking Returned', 'Error marking book as returned: ' + error.message);
+                }
+            }
+            );
+        }
+
+        window.logout = async function() {
+            try {
+                if (supabase) {
+                    const { error } = await supabase.auth.signOut();
+                    if (error) {
+                        console.error('❌ Error signing out:', error);
+                    }
+                }
+                sessionStorage.removeItem('admin');
+                sessionStorage.removeItem('lms_user');
+                window.location.href = 'index.html';
+            } catch (error) {
+                console.error('❌ Error during logout:', error);
+            sessionStorage.removeItem('admin');
+                sessionStorage.removeItem('lms_user');
+                window.location.href = 'index.html';
+            }
+        }
+
+
+        // Refresh dashboard data
+        window.refreshDashboard = async function() {
+            console.log('🔄 Refreshing dashboard data...');
+            if (supabase) {
+                await loadDashboardData();
+            } else {
+                console.warn('⚠️ Supabase not initialized, loading demo data');
+                loadDemoData();
+            }
+        };
+
+        // Initialize on load
+        window.addEventListener('load', initializeDashboard);
+    </script>
+</body>
+</html>

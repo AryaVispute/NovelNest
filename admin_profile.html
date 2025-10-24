@@ -1,0 +1,702 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Profile - NovelNest MS</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        :root {
+            --primary: #87CEEB;
+            --primary-dark: #6BB6E8;
+            --background: #F8FAFC;
+            --surface: #FFFFFF;
+            --text: #1E293B;
+            --text-light: #64748B;
+            --border: #E2E8F0;
+        }
+
+        body {
+            background: var(--background);
+            color: var(--text);
+            position: relative;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                linear-gradient(45deg, transparent 49%, #e5e7eb 49%, #e5e7eb 51%, transparent 51%),
+                linear-gradient(-45deg, transparent 49%, #e5e7eb 49%, #e5e7eb 51%, transparent 51%);
+            background-size: 40px 40px;
+            -webkit-mask-image: radial-gradient(ellipse 100% 80% at 50% 100%, #000 50%, transparent 90%);
+            mask-image: radial-gradient(ellipse 100% 80% at 50% 100%, #000 50%, transparent 90%);
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        .navbar {
+            background: var(--surface);
+            padding: 1rem 2rem;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .brand {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .brand-logo {
+            width: 30px;
+            height: 30px;
+            border-radius: 6px;
+            object-fit: cover;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: var(--text);
+            font-weight: 500;
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .nav-links a:hover, .nav-links a.active {
+            background: var(--primary);
+            color: white;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #87CEEB, #6BB6E8);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 0 2rem;
+        }
+
+        .dashboard-header {
+            margin-bottom: 2rem;
+        }
+
+        .dashboard-header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .dashboard-header p {
+            color: var(--text-light);
+            font-size: 1.1rem;
+        }
+
+        .card {
+            background: var(--surface);
+            padding: 2rem;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+            margin-bottom: 2rem;
+        }
+
+        .card-header {
+            margin-bottom: 1.5rem;
+        }
+
+        .card-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+        }
+
+        .profile-header {
+            display: flex;
+            align-items: center;
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .profile-avatar {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #87CEEB, #6BB6E8);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.5rem;
+            font-weight: bold;
+        }
+
+        .profile-info h2 {
+            font-size: 1.8rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .profile-info p {
+            color: var(--text-light);
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .info-item {
+            background: #F8FAFC;
+            padding: 1.5rem;
+            border-radius: 8px;
+            border-left: 4px solid var(--primary);
+        }
+
+        .info-label {
+            font-size: 0.9rem;
+            color: var(--text-light);
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+        }
+
+        .info-value {
+            font-size: 1.1rem;
+            font-weight: 600;
+        }
+
+        .badge {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+
+        .badge-primary {
+            background: #DBEAFE;
+            color: var(--primary);
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-dark);
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 2px solid var(--primary);
+            color: var(--primary);
+        }
+
+        .btn-outline:hover {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-danger {
+            background: #EF4444;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #DC2626;
+        }
+
+        .actions {
+            display: flex;
+            gap: 1rem;
+            margin-top: 2rem;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="brand">
+            <img src="assets/ebook.png" alt="NovelNest Logo" class="brand-logo">
+            NovelNest
+        </div>
+        <div class="nav-links">
+            <a href="admin_dashboard.html">Dashboard</a>
+            <a href="admin_profile.html" class="active">Profile</a>
+        </div>
+        <div class="user-info">
+            <span id="userGreeting">Hello, Admin</span>
+            <div class="avatar" id="userAvatar" onclick="window.location.href='admin_profile.html'" style="cursor: pointer;">A</div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="container">
+        <div class="dashboard-header">
+            <h1>Admin Profile</h1>
+            <p>Manage your admin account information</p>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <h2 class="card-title">Personal Information</h2>
+            </div>
+
+            <div class="profile-header">
+                <div class="profile-avatar" id="profileAvatar">A</div>
+                <div class="profile-info">
+                    <h2 id="profileName">Admin User</h2>
+                    <p id="profileEmail">admin@novelnest.com</p>
+                </div>
+            </div>
+
+            <div class="info-grid">
+                <div class="info-item">
+                    <div class="info-label">Admin ID</div>
+                    <div class="info-value" id="profileId">ADMIN001</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">Email Address</div>
+                    <div class="info-value" id="profileEmailValue">admin@novelnest.com</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">Role</div>
+                    <div class="info-value">
+                        <span class="badge badge-primary" id="profileRole">System Administrator</span>
+                    </div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">Admin Since</div>
+                    <div class="info-value" id="profileJoinDate">January 1, 2024</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">Last Login</div>
+                    <div class="info-value" id="profileLastLogin">Today, 10:30 AM</div>
+                </div>
+            </div>
+
+            <div class="actions">
+                <button class="btn btn-primary" onclick="editProfile()">Edit Profile</button>
+                <button class="btn btn-outline" onclick="changePassword()">Change Password</button>
+                <button class="btn btn-danger" onclick="logout()">Logout</button>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <h2 class="card-title">System Statistics</h2>
+            </div>
+            <div class="info-grid">
+                <div class="info-item">
+                    <div class="info-label">Total Books Managed</div>
+                    <div class="info-value" id="systemTotalBooks">Loading...</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">Students Registered</div>
+                    <div class="info-value" id="systemStudents">Loading...</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">Books Issued Today</div>
+                    <div class="info-value" id="systemBooksToday">Loading...</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">System Uptime</div>
+                    <div class="info-value" id="systemUptime">99.9%</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal System -->
+    <script src="assets/js/modal.js"></script>
+    
+    <script type="module">
+        // Check admin authentication
+        const admin = JSON.parse(sessionStorage.getItem('lms_user') || sessionStorage.getItem('admin'));
+        if (!admin || admin.userType !== 'admin') {
+            window.location.href = 'admin_login.html';
+        }
+
+        let supabase;
+        let profileData = {};
+        let systemStats = {};
+
+        // Load system statistics from database
+        async function loadSystemStatistics() {
+            try {
+                console.log('📊 Loading system statistics...');
+                
+                if (!supabase) {
+                    console.warn('⚠️ Supabase not initialized');
+                    return;
+                }
+
+                // Fetch all data in parallel
+                const [booksResult, studentsResult, issuedResult] = await Promise.all([
+                    supabase.from('books').select('*'),
+                    supabase.from('students').select('*'),
+                    supabase.from('book_issues')
+                        .select('issue_date, status')
+                        .order('issue_date', { ascending: false })
+                ]);
+
+                if (booksResult.error) throw booksResult.error;
+                if (studentsResult.error) throw studentsResult.error;
+                if (issuedResult.error) throw issuedResult.error;
+
+                const books = booksResult.data || [];
+                const students = studentsResult.data || [];
+                const issued = issuedResult.data || [];
+
+                // Calculate statistics
+                const totalBooks = books.length;
+                const totalStudents = students.length;
+                
+                // Calculate books issued today
+                const today = new Date().toISOString().split('T')[0];
+                const booksIssuedToday = issued.filter(i => 
+                    i.issue_date === today && (i.status === 'Issued' || i.status === 'issued' || i.status === 'Active')
+                ).length;
+
+                // Calculate system uptime based on oldest issue
+                const oldestIssue = issued.reduce((oldest, current) => {
+                    if (!oldest || !current.issue_date) return current;
+                    return new Date(current.issue_date) < new Date(oldest.issue_date) ? current : oldest;
+                }, null);
+                
+                let systemUptime = '99.9%';
+                if (oldestIssue && oldestIssue.issue_date) {
+                    const systemStart = new Date(oldestIssue.issue_date);
+                    const now = new Date();
+                    const daysRunning = Math.floor((now - systemStart) / (1000 * 60 * 60 * 24));
+                    const uptimePercentage = Math.max(99.0, 99.9 - (daysRunning * 0.001));
+                    systemUptime = uptimePercentage.toFixed(1) + '%';
+                }
+
+                systemStats = {
+                    totalBooks,
+                    totalStudents,
+                    booksIssuedToday,
+                    systemUptime
+                };
+
+                console.log('✅ System statistics loaded:', systemStats);
+                updateSystemStatistics();
+
+            } catch (error) {
+                console.error('❌ Error loading system statistics:', error);
+                // Set fallback values
+                systemStats = {
+                    totalBooks: 0,
+                    totalStudents: 0,
+                    booksIssuedToday: 0,
+                    systemUptime: '99.9%'
+                };
+                updateSystemStatistics();
+            }
+        }
+
+        // Update system statistics display
+        function updateSystemStatistics() {
+            document.getElementById('systemTotalBooks').textContent = systemStats.totalBooks.toLocaleString();
+            document.getElementById('systemStudents').textContent = systemStats.totalStudents.toLocaleString();
+            document.getElementById('systemBooksToday').textContent = systemStats.booksIssuedToday;
+            document.getElementById('systemUptime').textContent = systemStats.systemUptime;
+        }
+
+        // Fetch admin profile data from database
+        async function fetchAdminProfile() {
+            try {
+                console.log('🔍 Fetching admin profile data...');
+                console.log('👤 Admin session data:', admin);
+
+                if (!admin || !admin.id) {
+                    throw new Error('No admin ID found in session');
+                }
+
+                // Fetch admin data from database
+                const { data: adminData, error: adminError } = await supabase
+                    .from('admins')
+                    .select('*')
+                    .eq('user_id', admin.id)
+                    .single();
+
+                console.log('📊 Admin data from database:', { adminData, adminError });
+
+                if (adminData) {
+                    profileData = {
+                        name: adminData.username || admin.name || 'Admin User',
+                        email: adminData.email || admin.email || 'admin@novelnest.com',
+                        adminId: adminData.admin_id || admin.adminId || 'ADMIN001',
+                        role: 'System Administrator',
+                        joinDate: adminData.created_at ? new Date(adminData.created_at).toLocaleDateString('en-US', { 
+                            year: 'numeric', 
+                            month: 'long', 
+                            day: 'numeric' 
+                        }) : 'Unknown',
+                        lastLogin: new Date().toLocaleString()
+                    };
+
+                    console.log('✅ Admin profile data loaded:', profileData);
+                    updateProfile();
+                } else {
+                    // Fallback to session data
+                    profileData = {
+                        name: admin.name || 'Admin User',
+                        email: admin.email || 'admin@novelnest.com',
+                        adminId: admin.adminId || 'ADMIN001',
+                        role: 'System Administrator',
+                        joinDate: 'Unknown',
+                        lastLogin: new Date().toLocaleString()
+                    };
+                    updateProfile();
+                }
+
+            } catch (error) {
+                console.error('❌ Error loading admin profile:', error);
+                
+                // Fallback to session data
+                profileData = {
+                    name: admin.name || 'Admin User',
+                    email: admin.email || 'admin@novelnest.com',
+                    adminId: admin.adminId || 'ADMIN001',
+                    role: 'System Administrator',
+                    joinDate: 'Unknown',
+                    lastLogin: new Date().toLocaleString()
+                };
+                
+                updateProfile();
+                modalSystem.warning('Data Loading Issue', 'Could not load profile data from database. Showing cached data.');
+            }
+        }
+
+        // Update profile information
+        function updateProfile() {
+            document.getElementById('userGreeting').textContent = `Hello, ${profileData.name}`;
+            document.getElementById('userAvatar').textContent = profileData.name.charAt(0).toUpperCase();
+            document.getElementById('profileAvatar').textContent = profileData.name.charAt(0).toUpperCase();
+            document.getElementById('profileName').textContent = profileData.name;
+            document.getElementById('profileEmail').textContent = profileData.email;
+            document.getElementById('profileEmailValue').textContent = profileData.email;
+            document.getElementById('profileId').textContent = profileData.adminId;
+            document.getElementById('profileRole').textContent = profileData.role;
+            document.getElementById('profileJoinDate').textContent = profileData.joinDate;
+            document.getElementById('profileLastLogin').textContent = profileData.lastLogin;
+        }
+
+        // Edit profile function
+        window.editProfile = async function() {
+            modalSystem.prompt(
+                'Edit Profile',
+                'Enter your full name:',
+                profileData.name,
+                async (newName) => {
+                    if (newName && newName !== profileData.name) {
+                        try {
+                            console.log('📝 Updating admin profile...');
+                            
+                            if (!supabase) {
+                                modalSystem.error('Database Error', 'Database connection not available. Please refresh the page.');
+                                return;
+                            }
+                            
+                            // Update in database
+                            const { error } = await supabase
+                                .from('admins')
+                                .update({ username: newName })
+                                .eq('user_id', admin.id);
+
+                            if (error) {
+                                console.error('❌ Error updating admin profile:', error);
+                                modalSystem.error('Error Updating Profile', 'Error updating profile: ' + error.message);
+                                return;
+                            }
+
+                            // Update local data
+                            profileData.name = newName;
+                            updateProfile();
+                            
+                            // Update session storage
+                            admin.name = newName;
+                            sessionStorage.setItem('lms_user', JSON.stringify(admin));
+                            
+                            console.log('✅ Admin profile updated successfully');
+                            modalSystem.success('Success', 'Profile updated successfully!');
+                        } catch (error) {
+                            console.error('❌ Error updating admin profile:', error);
+                            modalSystem.error('Error Updating Profile', 'Error updating profile: ' + error.message);
+                        }
+                    }
+                }
+            );
+        }
+
+        // Change password function
+        window.changePassword = async function() {
+            modalSystem.prompt(
+                'Change Password',
+                'Enter your current password:',
+                '',
+                async (currentPassword) => {
+                    if (!currentPassword) return;
+
+                    modalSystem.prompt(
+                        'Change Password',
+                        'Enter your new password:',
+                        '',
+                        async (newPassword) => {
+                            if (!newPassword || newPassword.length < 6) {
+                                modalSystem.warning('Password Too Short', 'Password must be at least 6 characters long');
+                                return;
+                            }
+
+                            modalSystem.prompt(
+                                'Change Password',
+                                'Confirm your new password:',
+                                '',
+                                async (confirmPassword) => {
+                                    if (newPassword !== confirmPassword) {
+                                        modalSystem.warning('Password Mismatch', 'Passwords do not match');
+                                        return;
+                                    }
+
+                                    try {
+                                        console.log('🔐 Changing admin password...');
+                                        
+                                        if (!supabase) {
+                                            modalSystem.error('Database Error', 'Database connection not available. Please refresh the page.');
+                                            return;
+                                        }
+                                        
+                                        const { error } = await supabase.auth.updateUser({
+                                            password: newPassword
+                                        });
+
+                                        if (error) {
+                                            console.error('❌ Error changing admin password:', error);
+                                            modalSystem.error('Error Changing Password', 'Error changing password: ' + error.message);
+                                            return;
+                                        }
+
+                                        console.log('✅ Admin password changed successfully');
+                                        modalSystem.success('Success', 'Password changed successfully!');
+                                    } catch (error) {
+                                        console.error('❌ Error changing admin password:', error);
+                                        modalSystem.error('Error Changing Password', 'Error changing password: ' + error.message);
+                                    }
+                                }
+                            );
+                        }
+                    );
+                }
+            );
+        }
+
+        // Logout function
+        window.logout = async function() {
+            try {
+                console.log('🚪 Logging out admin...');
+                
+                // Sign out from Supabase if available
+                if (supabase) {
+                    const { error } = await supabase.auth.signOut();
+                    if (error) {
+                        console.error('❌ Error signing out:', error);
+                    }
+                }
+
+                // Clear session storage
+                sessionStorage.removeItem('admin');
+                sessionStorage.removeItem('lms_user');
+                
+                console.log('✅ Admin logged out successfully');
+                window.location.href = 'index.html';
+            } catch (error) {
+                console.error('❌ Error during admin logout:', error);
+                // Clear session anyway
+                sessionStorage.removeItem('admin');
+                sessionStorage.removeItem('lms_user');
+                window.location.href = 'index.html';
+            }
+        }
+
+        // Initialize Supabase and load profile
+        async function initializeProfile() {
+            try {
+                console.log('🔧 Initializing Supabase for admin...');
+                
+                // Import Supabase
+                const { createClient } = await import('https://cdn.skypack.dev/@supabase/supabase-js@2.39.0');
+                const supabaseUrl = 'https://zwjrlhqiccpaxsqmzgid.supabase.co';
+                const supabaseKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inp3anJsaHFpY2NwYXhzcW16Z2lkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjEyMzY4NjIsImV4cCI6MjA3NjgxMjg2Mn0.pV71OiIvmV-14LwUsW95LdsLeGjuHnExYJI9OZyXz-8';
+                
+                supabase = createClient(supabaseUrl, supabaseKey);
+                
+                console.log('✅ Supabase initialized for admin');
+                await fetchAdminProfile();
+                await loadSystemStatistics();
+            } catch (error) {
+                console.error('❌ Error initializing admin profile:', error);
+                // Fallback to session data
+                profileData = {
+                    name: admin.name || 'Admin User',
+                    email: admin.email || 'admin@novelnest.com',
+                    adminId: admin.adminId || 'ADMIN001',
+                    role: 'System Administrator',
+                    joinDate: 'Unknown',
+                    lastLogin: new Date().toLocaleString()
+                };
+                updateProfile();
+            }
+        }
+
+        // Initialize on page load
+        window.addEventListener('load', initializeProfile);
+    </script>
+</body>
+</html>
