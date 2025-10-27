@@ -37,6 +37,7 @@ CREATE TABLE books (
     category VARCHAR(50) NOT NULL,
     quantity INTEGER DEFAULT 0,
     isbn VARCHAR(20) UNIQUE,
+    description TEXT,
     published_year INTEGER,
     created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
     updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()

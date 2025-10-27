@@ -517,7 +517,12 @@
             <div class="card">
                 <div class="card-header">
                     <h2 class="card-title">Manage Books</h2>
-                    <button class="btn btn-primary" onclick="showAddBookModal()">Add New Book</button>
+                    <div style="display: flex; gap: 1rem; align-items: center;">
+                        <input type="text" id="bookSearch" placeholder="🔍 Search books by title, author, or category..." 
+                               style="padding: 10px 15px; border: 2px solid var(--border); border-radius: 8px; font-size: 0.9rem; width: 300px;"
+                               oninput="filterBooks()">
+                        <button class="btn btn-primary" onclick="showAddBookModal()">Add New Book</button>
+                    </div>
                 </div>
                 <!-- Skeleton Loading for Books Table -->
                 <div id="books-skeleton" class="skeleton-card">
@@ -697,7 +702,7 @@
                 
                 // Fetch all data in parallel
                 const [booksResult, studentsResult, issuedResult] = await Promise.all([
-                    supabase.from('books').select('*').order('id'),
+                    supabase.from('books').select('*').order('id', { ascending: false }),
                     supabase.from('students').select('*').order('id'),
                     supabase.from('book_issues')
                         .select(`
@@ -837,11 +842,16 @@
             }
 
             // Populate books table
+            populateBooksTable(dashboardData.books);
+        }
+
+        // Function to populate books table
+        function populateBooksTable(books) {
             const booksTbody = document.getElementById('booksTable');
             booksTbody.innerHTML = '';
             
-            if (dashboardData.books.length > 0) {
-                dashboardData.books.forEach(book => {
+            if (books.length > 0) {
+                books.forEach(book => {
                 const row = document.createElement('tr');
                 row.innerHTML = `
                     <td>${book.id}</td>
@@ -1038,10 +1048,6 @@
                         <label style="display: block; margin-bottom: 0.5rem; font-weight: 500;">ISBN (Optional)</label>
                         <input type="text" id="book-isbn" placeholder="Enter ISBN" style="width: 100%; padding: 0.75rem; border: 2px solid #E2E8F0; border-radius: 8px; font-size: 1rem;">
                     </div>
-                    <div>
-                        <label style="display: block; margin-bottom: 0.5rem; font-weight: 500;">Description (Optional)</label>
-                        <textarea id="book-description" placeholder="Enter book description" rows="3" style="width: 100%; padding: 0.75rem; border: 2px solid #E2E8F0; border-radius: 8px; font-size: 1rem; resize: vertical;"></textarea>
-                    </div>
                 </div>
             `;
 
@@ -1058,7 +1064,6 @@
                     const category = document.getElementById('book-category').value;
                     const quantity = document.getElementById('book-quantity').value;
                     const isbn = document.getElementById('book-isbn').value;
-                    const description = document.getElementById('book-description').value;
 
             if (title && author && category && quantity) {
                 try {
@@ -1067,15 +1072,21 @@
                         return;
                     }
 
+                    // Generate unique book_id
+                    const maxBookId = dashboardData.books.length > 0 
+                        ? Math.max(...dashboardData.books.map(b => b.book_id || b.id)) 
+                        : 0;
+                    const newBookId = maxBookId + 1;
+
                     const { data, error } = await supabase
                         .from('books')
                         .insert([{
+                            book_id: newBookId,
                             title: title,
                             author: author,
                             category: category,
                             quantity: parseInt(quantity),
-                            isbn: isbn || null,
-                            description: description || null
+                            isbn: isbn || null
                         }])
                         .select();
 
@@ -1245,6 +1256,28 @@
             }
         }
 
+
+        // Filter books based on search input
+        window.filterBooks = function() {
+            const searchTerm = document.getElementById('bookSearch').value.toLowerCase().trim();
+            
+            if (!searchTerm) {
+                // No search term, show all books
+                populateBooksTable(dashboardData.books);
+                return;
+            }
+            
+            // Filter books by title, author, or category
+            const filtered = dashboardData.books.filter(book => {
+                return (
+                    book.title.toLowerCase().includes(searchTerm) ||
+                    book.author.toLowerCase().includes(searchTerm) ||
+                    book.category.toLowerCase().includes(searchTerm)
+                );
+            });
+            
+            populateBooksTable(filtered);
+        };
 
         // Refresh dashboard data
         window.refreshDashboard = async function() {
